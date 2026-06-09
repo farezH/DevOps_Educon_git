@@ -1,0 +1,38 @@
+name: Deploy Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create release package
+        run: |
+          mkdir dist
+          zip -r dist/practica-github-actions.zip . -x "*.git*" ".venv/*" "dist/*" "__pycache__/*"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/practica-github-actions.zip
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            Release generado automáticamente con GitHub Actions.
+
+            Incluye:
+            - Código fuente
+            - Tests
+            - Workflows
+            - Proyecto FastAPI
+
